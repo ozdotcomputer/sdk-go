@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "ages_today": "Ages today: Example 7",
+  "hid": "00000000-0000-7000-8000-000000000001",
+  "correction_patterns": "",
+  "correction_patterns_found": false,
+  "gemini_cache_name": null,
+  "household_model": "gemini-example",
+  "model_found": true,
+  "model_hid": "00000000-0000-7000-8000-000000000001",
+  "model_source": "runtime",
+  "roster_source": "identity",
+  "roster_text": "Example roster",
+  "speaker_labels": [
+    "Example"
+  ],
+  "system_instruction": "Example instruction",
+  "system_instruction_version": "v1"
+}
