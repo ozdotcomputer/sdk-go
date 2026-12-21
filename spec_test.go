@@ -2,6 +2,7 @@ package oz
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"reflect"
 	"slices"
@@ -229,5 +230,58 @@ func TestProblemCodesMatchSpec(t *testing.T) {
 	slices.Sort(theirs)
 	if !slices.Equal(ours, theirs) {
 		t.Fatalf("problem codes drifted\n ours %v\nspec %v", ours, theirs)
+	}
+}
+
+// problem decodes every problem body, so it has each property that any
+// problem schema has, and no others.
+func TestProblemFieldsMatchSpec(t *testing.T) {
+	s := loadSpec(t)
+	theirs := map[string]bool{}
+	for name, sc := range s.Components.Schemas {
+		if !strings.HasSuffix(name, "ProblemEncoded") {
+			continue
+		}
+		for k := range sc.Properties {
+			theirs[k] = true
+		}
+	}
+	ours := map[string]bool{}
+	rt := reflect.TypeOf(problem{})
+	for i := range rt.NumField() {
+		name, _, _ := strings.Cut(rt.Field(i).Tag.Get("json"), ",")
+		ours[name] = true
+	}
+	if !maps.Equal(ours, theirs) {
+		t.Fatalf("problem fields drifted\n ours %v\nspec %v", slices.Sorted(maps.Keys(ours)), slices.Sorted(maps.Keys(theirs)))
+	}
+}
+
+// FieldError is one item of invalid_request's errors, and a path segment is
+// a key or an index.
+func TestFieldErrorMatchesSpec(t *testing.T) {
+	s := loadSpec(t)
+	ir := s.Components.Schemas["InvalidRequestProblemEncoded"]
+	if ir == nil || ir.Properties["errors"] == nil {
+		t.Fatal("spec has no invalid_request errors")
+	}
+	props, required, ok := s.object(t, s.items(t, ir.Properties["errors"]))
+	if !ok {
+		t.Fatal("errors items are not objects")
+	}
+	if got := slices.Sorted(maps.Keys(props)); !slices.Equal(got, []string{"path"}) || !slices.Equal(required, []string{"path"}) {
+		t.Fatalf("errors item has properties %v, required %v; FieldError has only a required path", got, required)
+	}
+	f, _ := reflect.TypeOf(FieldError{}).FieldByName("Path")
+	if tag := f.Tag.Get("json"); tag != "path" {
+		t.Fatalf("FieldError.Path tag = %q, want required \"path\"", tag)
+	}
+	var kinds []string
+	for _, v := range s.items(t, props["path"]).AnyOf {
+		kinds = append(kinds, s.resolve(t, v).Type)
+	}
+	slices.Sort(kinds)
+	if !slices.Equal(kinds, []string{"integer", "string"}) {
+		t.Fatalf("path segment kinds = %v, want integer and string", kinds)
 	}
 }

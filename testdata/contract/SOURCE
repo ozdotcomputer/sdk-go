@@ -1,9 +1,8 @@
-Copied from ozdotcomputer/sdk-effect: the v1.0.0 release assets once that
-release is published. Until then, the source is commit b75936d on the
-contract-v1-1.0.0 branch (ozdotcomputer/sdk-effect#6), which publishes the same files.
+Copied from the ozdotcomputer/sdk-effect v1.0.0 release assets
+(https://github.com/ozdotcomputer/sdk-effect/releases/tag/v1.0.0):
 
-  openapi/v1.json  -> openapi/v1.json
-  fixtures/*.json  -> testdata/contract/
+  v1.json                                  -> openapi/v1.json
+  contract.tar.gz: fixtures/*.json         -> testdata/contract/
 
 SHA-256 of each copy, to compare with the source:
 
