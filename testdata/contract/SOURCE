@@ -1,5 +1,5 @@
-Copied from github.com/ozdotcomputer/oz at 3e67e153ee2a7c794456ccf9ffdf0bd280f2707f
-(branch feat/v1-transcripts-1745, PR ozdotcomputer/oz#2153).
+Copied from github.com/ozdotcomputer/oz at a8ae63cfb87f606efa1403006cedab4ddcf686b7
+(main, after PR ozdotcomputer/oz#2165).
 
   edge/oz-pi/testdata/contract/*.json   -> testdata/contract/
   packages/api-contract/openapi/device.json -> openapi/device.json

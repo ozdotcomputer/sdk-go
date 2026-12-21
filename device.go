@@ -122,13 +122,11 @@ type GroupProfile struct {
 
 // GroupMember is one person in the group. Nil means not set.
 type GroupMember struct {
-	ID        string  `json:"id"`
-	Name      string  `json:"name"`
-	Nickname  *string `json:"nickname"`
-	Pronouns  *string `json:"pronouns"`
-	Role      string  `json:"role"`
-	DOB       *string `json:"dob"`
-	VoiceNote *string `json:"voice_note"`
+	ID       string  `json:"id"`
+	Name     string  `json:"name"`
+	Nickname *string `json:"nickname"`
+	Pronouns *string `json:"pronouns"`
+	Role     string  `json:"role"`
 }
 
 // GroupVisitor is a regular visitor.

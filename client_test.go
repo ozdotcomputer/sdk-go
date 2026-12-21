@@ -246,7 +246,7 @@ func TestDeviceConfig(t *testing.T) {
 	body := `{"device_id":"device-1","hostname":"oz-pi-example","led_mode":"doa","capture_window":"speech_cut",
 	"min_window_sec":60,"max_window_sec":300,"chunk_seconds":90,"version":"a1b2c3",
 	"profile":{"name":"Example","time_zone":"America/Sao_Paulo",
-	"members":[{"id":"m1","name":"Example","nickname":null,"pronouns":"they/them","role":"adult","dob":null,"voice_note":null}],
+	"members":[{"id":"m1","name":"Example","nickname":null,"pronouns":"they/them","role":"adult"}],
 	"member_relations":[],"visitors":[],"outsiders":[],"mixup_pairs":[{"a":"m1","b":"m2"}]}}`
 	srv, got := server(t, 200, "application/json", []byte(body))
 	cfg, err := newTestClient(t, srv.URL).DeviceConfig(context.Background())

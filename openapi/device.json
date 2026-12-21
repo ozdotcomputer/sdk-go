@@ -2563,26 +2563,6 @@
                     },
                     "role": {
                       "type": "string"
-                    },
-                    "dob": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "voice_note": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
                     }
                   },
                   "required": [
@@ -2590,9 +2570,7 @@
                     "name",
                     "nickname",
                     "pronouns",
-                    "role",
-                    "dob",
-                    "voice_note"
+                    "role"
                   ],
                   "additionalProperties": false
                 }
@@ -3044,7 +3022,7 @@
           },
           "language": {
             "type": "string",
-            "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$",
+            "pattern": "^(?:[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*|[xXiI](?:-[A-Za-z0-9]{1,8})+)$",
             "description": "BCP 47 language tag, such as \"en\" or \"pt-BR\""
           },
           "words": {
