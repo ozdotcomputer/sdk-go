@@ -25,6 +25,9 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          # The newest patch, so govulncheck judges the code, not a stale
+          # runner toolchain.
+          check-latest: true
 
       - name: gofmt
         run: |
@@ -47,5 +50,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: stable
+          check-latest: true
       - run: go vet ./...
       - run: go test -race -count=1 ./...
