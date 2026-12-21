@@ -1,0 +1,53 @@
+# A Go release is a tag: the module proxy serves whatever tag exists, and Go
+# tags never move. Tag only by publishing a GitHub release on a commit whose
+# CI passed, with the tag "v" + Version. This workflow does not tag. It checks
+# the published tag against Version, reruns the checks at that commit, and
+# fetches the version through proxy.golang.org so `go get` works right away.
+# A failure here means the tag is wrong: publish a new patch version, never
+# move or delete the tag.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Tag matches Version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(sed -n 's/^const Version = "\(.*\)"$/\1/p' client.go)"
+          if [ "${TAG}" != "v${version}" ]; then
+            echo "release tag ${TAG} does not match Version v${version}" >&2
+            exit 1
+          fi
+
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+      - name: Fetch through the public proxy
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        working-directory: ${{ runner.temp }}
+        run: |
+          go mod init example.test/fetch
+          GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod go get "github.com/ozdotcomputer/sdk-go@${TAG}"

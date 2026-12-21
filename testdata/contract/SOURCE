@@ -1,0 +1,8 @@
+Copied from github.com/ozdotcomputer/oz at 3e67e153ee2a7c794456ccf9ffdf0bd280f2707f
+(branch feat/v1-transcripts-1745, PR ozdotcomputer/oz#2153).
+
+  edge/oz-pi/testdata/contract/*.json   -> testdata/contract/
+  packages/api-contract/openapi/device.json -> openapi/device.json
+
+The fixtures are runtime bodies encoded through the HttpApi contract. Do not
+edit them here. Copy them again from the contract release this client targets.
