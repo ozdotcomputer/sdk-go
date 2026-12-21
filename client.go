@@ -20,7 +20,7 @@ import (
 )
 
 // Version is this module's version. Release tags are "v" + Version.
-const Version = "0.1.0"
+const Version = "1.0.0"
 
 // UserAgent is sent on every request. It names the client and nothing else.
 const UserAgent = "sdk-go/" + Version
