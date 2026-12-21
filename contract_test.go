@@ -6,36 +6,23 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 )
 
 // The fixtures are runtime bodies encoded through the HttpApi contract (see
-// testdata/contract/SOURCE). Every fixture must be listed in one of the two
-// tables below, so a new fixture cannot be skipped by accident.
+// testdata/contract/SOURCE). Every fixture must be listed below, so a new
+// fixture cannot be skipped by accident.
 
 // v1Fixtures decode into this module's types with unknown fields refused,
 // then re-encode to the same JSON.
 var v1Fixtures = map[string]func() any{
-	"audio-meta":             func() any { return &AudioMeta{} },
-	"audio-uploaded":         func() any { return &AudioUploaded{} },
-	"transcripts-request":    func() any { return &Transcripts{} },
-	"transcripts-accepted":   func() any { return &TranscriptsAccepted{} },
-	"transcripts-duplicate":  func() any { return &TranscriptsAccepted{} },
-	"transcripts-conflict":   func() any { return &problem{} },
-	"device-pairing-claimed": func() any { return &PairingClaimed{} },
-}
-
-// legacyFixtures are pre-/v1 device routes the Oz Pi still calls. This module
-// has no client for them. They are decoded as JSON objects only.
-var legacyFixtures = []string{
-	"audio-chunk-accepted",      // POST /audio-chunk
-	"device-heartbeat-accepted", // PUT /device-heartbeat
-	"device-preferences",        // GET /device-preferences/{hid}
-	"device-update-version",     // GET /device-update/version
-	"household-gemini-context",  // GET /household-gemini-context/{hid}
-	"transcript-chunk-accepted", // POST /transcript-chunk
+	"audio-meta":            func() any { return &AudioMeta{} },
+	"audio-uploaded":        func() any { return &AudioUploaded{} },
+	"transcripts-request":   func() any { return &Transcripts{} },
+	"transcripts-accepted":  func() any { return &TranscriptsAccepted{} },
+	"transcripts-duplicate": func() any { return &TranscriptsAccepted{} },
+	"transcripts-conflict":  func() any { return &problem{} },
 }
 
 func readFixture(t *testing.T, name string) []byte {
@@ -57,9 +44,8 @@ func TestEveryFixtureIsListed(t *testing.T) {
 	}
 	for _, p := range paths {
 		name := strings.TrimSuffix(filepath.Base(p), ".json")
-		_, v1 := v1Fixtures[name]
-		if !v1 && !slices.Contains(legacyFixtures, name) {
-			t.Errorf("fixture %s is in neither v1Fixtures nor legacyFixtures", name)
+		if _, ok := v1Fixtures[name]; !ok {
+			t.Errorf("fixture %s is not in v1Fixtures", name)
 		}
 	}
 }
@@ -89,15 +75,6 @@ func TestV1FixturesDecodeAndRoundTrip(t *testing.T) {
 				t.Fatalf("round trip drifted\n got %s\nwant %s", encoded, raw)
 			}
 		})
-	}
-}
-
-func TestLegacyFixturesDecode(t *testing.T) {
-	for _, name := range legacyFixtures {
-		var body map[string]any
-		if err := json.Unmarshal(readFixture(t, name), &body); err != nil {
-			t.Errorf("%s: %v", name, err)
-		}
 	}
 }
 

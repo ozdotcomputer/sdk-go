@@ -106,7 +106,7 @@ func TestNewRefusesPlainHTTP(t *testing.T) {
 		}
 	}
 	if _, err := New("https://runtime.example.test", " "); err == nil {
-		t.Error("New accepted a blank secret")
+		t.Error("New accepted a blank token")
 	}
 }
 
@@ -263,38 +263,6 @@ func TestDeviceConfig(t *testing.T) {
 	m := cfg.Profile.Members[0]
 	if m.Nickname != nil || m.Pronouns == nil || *m.Pronouns != "they/them" {
 		t.Fatalf("member = %+v", m)
-	}
-}
-
-func TestClaimPairing(t *testing.T) {
-	srv, got := server(t, 200, "application/json", readFixture(t, "device-pairing-claimed"))
-	res, err := ClaimPairing(context.Background(), srv.URL, PairingClaim{Code: "ABCD-1234", Hostname: "oz-pi-example"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if res.Secret != testSecret || res.RuntimeID == "" {
-		t.Fatalf("res = %+v", res)
-	}
-	if got.method != http.MethodPost || got.path != "/device-pairing/claim" {
-		t.Fatalf("%s %s", got.method, got.path)
-	}
-	if got.header.Get("Authorization") != "" {
-		t.Fatal("claim sent an Authorization header")
-	}
-	if got.header.Get("User-Agent") != UserAgent {
-		t.Fatalf("User-Agent = %q", got.header.Get("User-Agent"))
-	}
-	if string(got.body) != `{"code":"ABCD-1234","hostname":"oz-pi-example"}` {
-		t.Fatalf("body = %s", got.body)
-	}
-}
-
-func TestClaimPairingError(t *testing.T) {
-	srv, _ := server(t, 404, "application/json", []byte(`{"ok":false,"error":"invalid_or_expired_code"}`))
-	_, err := ClaimPairing(context.Background(), srv.URL, PairingClaim{Code: "x", Hostname: "h"})
-	var oe *Error
-	if !errors.As(err, &oe) || oe.Code != CodeInvalidOrExpiredCode {
-		t.Fatalf("err = %#v", err)
 	}
 }
 

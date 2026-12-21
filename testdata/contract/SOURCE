@@ -1,8 +1,8 @@
-Copied from github.com/ozdotcomputer/oz at a8ae63cfb87f606efa1403006cedab4ddcf686b7
-(main, after PR ozdotcomputer/oz#2165).
+Copied from the ozdotcomputer/sdk-effect v1.0.0 release assets.
 
-  edge/oz-pi/testdata/contract/*.json   -> testdata/contract/
-  packages/api-contract/openapi/device.json -> openapi/device.json
+  openapi/v1.json  -> openapi/v1.json
+  fixtures/*.json  -> testdata/contract/
 
 The fixtures are runtime bodies encoded through the HttpApi contract. Do not
-edit them here. Copy them again from the contract release this client targets.
+edit them here. Copy them again from the sdk-effect release this client
+targets.

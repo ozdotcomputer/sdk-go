@@ -1,9 +1,10 @@
 // Package oz is a client for the Oz /v1 device wire: audio upload, transcript
-// upload, heartbeat, device config and pairing.
+// upload, heartbeat and device config.
 //
-// One Client talks to one runtime as one paired device. The device secret
-// comes from pairing (see ClaimPairing). The client sends only what you pass it, plus
-// a User-Agent naming this module and its version.
+// One Client talks to one runtime as one device. The device token comes from
+// the runtime: a group admin adds the device and sees its token once. The
+// client sends only what you pass it, plus a User-Agent naming this module and
+// its version.
 package oz
 
 import (
@@ -35,7 +36,7 @@ type Client struct {
 	http    *http.Client
 }
 
-// Option configures a Client or ClaimPairing.
+// Option configures a Client.
 type Option func(*options)
 
 type options struct {
@@ -61,23 +62,23 @@ func buildOptions(opts []Option) options {
 }
 
 // New returns a client for the runtime at baseURL, authenticated with the
-// device secret from pairing. baseURL must use https; http is accepted only
+// device token the runtime issued for this device. baseURL must use https; http is accepted only
 // for localhost and loopback addresses.
-func New(baseURL, deviceSecret string, opts ...Option) (*Client, error) {
+func New(baseURL, deviceToken string, opts ...Option) (*Client, error) {
 	base, err := checkBaseURL(baseURL)
 	if err != nil {
 		return nil, err
 	}
-	secret := strings.TrimSpace(deviceSecret)
+	secret := strings.TrimSpace(deviceToken)
 	if secret == "" {
-		return nil, fmt.Errorf("oz: device secret is required")
+		return nil, fmt.Errorf("oz: device token is required")
 	}
 	o := buildOptions(opts)
 	return &Client{baseURL: base, secret: secret, http: o.http}, nil
 }
 
 // checkBaseURL refuses anything but https, except on loopback, so a device
-// secret never crosses a network in the clear.
+// token never crosses a network in the clear.
 func checkBaseURL(raw string) (string, error) {
 	base := strings.TrimRight(strings.TrimSpace(raw), "/")
 	u, err := url.Parse(base)
