@@ -23,13 +23,6 @@ const (
 	CodeUnavailable          = "unavailable"
 )
 
-// Pairing claim codes. The claim route answers {"ok": false, "error": code}.
-const (
-	CodeHostnameMismatch     = "hostname_mismatch"
-	CodeInvalidOrExpiredCode = "invalid_or_expired_code"
-	CodeTooManyAttempts      = "too_many_attempts"
-)
-
 // Error is a non-2xx response. On /v1 the body is an RFC 9457
 // application/problem+json document and Code is its stable code. Code is
 // empty when the body carried none.
@@ -46,7 +39,7 @@ type Error struct {
 	Instance string
 }
 
-// problem is the RFC 9457 body, plus the pairing route's {"error": code}.
+// problem is the RFC 9457 body.
 type problem struct {
 	Type     string `json:"type,omitempty"`
 	Code     string `json:"code,omitempty"`
@@ -54,7 +47,6 @@ type problem struct {
 	Title    string `json:"title,omitempty"`
 	Detail   string `json:"detail,omitempty"`
 	Instance string `json:"instance,omitempty"`
-	Legacy   string `json:"error,omitempty"`
 }
 
 func newError(method, path string, status int, body []byte) *Error {
@@ -62,9 +54,6 @@ func newError(method, path string, status int, body []byte) *Error {
 	var p problem
 	if json.Unmarshal(body, &p) == nil {
 		e.Code = p.Code
-		if e.Code == "" {
-			e.Code = p.Legacy
-		}
 		e.Type, e.Title, e.Detail, e.Instance = p.Type, p.Title, p.Detail, p.Instance
 	}
 	return e

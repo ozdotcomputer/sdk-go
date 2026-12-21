@@ -9,22 +9,9 @@ import (
 	oz "github.com/ozdotcomputer/sdk-go"
 )
 
-func ExampleClaimPairing() {
-	ctx := context.Background()
-	claimed, err := oz.ClaimPairing(ctx, "https://runtime.example.test", oz.PairingClaim{
-		Code:     "ABCD-1234",
-		Hostname: "kitchen-mic",
-	})
-	if err != nil {
-		log.Fatal(err)
-	}
-	// Store claimed.Secret like a password. It is not shown again.
-	_ = claimed.Secret
-}
-
 func ExampleClient_SendTranscripts() {
 	ctx := context.Background()
-	c, err := oz.New("https://runtime.example.test", "device-secret-from-pairing")
+	c, err := oz.New("https://runtime.example.test", "device-token")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -52,7 +39,7 @@ func ExampleClient_SendTranscripts() {
 
 func ExampleClient_UploadAudio() {
 	ctx := context.Background()
-	c, err := oz.New("https://runtime.example.test", "device-secret-from-pairing")
+	c, err := oz.New("https://runtime.example.test", "device-token")
 	if err != nil {
 		log.Fatal(err)
 	}

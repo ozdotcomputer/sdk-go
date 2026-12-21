@@ -18,9 +18,10 @@ not need a contract issue.
 
 ## Spec and fixtures
 
-`openapi/` and `testdata/contract/` are copied from the release this client
-targets. Do not edit them by hand. `testdata/contract/SOURCE` names where they
-came from. The tests check the Go types against both.
+`openapi/v1.json` and `testdata/contract/` are the spec and conformance
+fixtures attached to the sdk-effect release this client targets. Do not edit
+them by hand. `testdata/contract/SOURCE` names the release. The tests check
+the Go types against both.
 
 ## Sign your commits (DCO)
 

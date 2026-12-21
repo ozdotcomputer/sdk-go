@@ -1,8 +1,8 @@
 # sdk-go
 
 Go client for the Oz `/v1` device wire. A device (a mic, a desktop app, your
-own hardware) pairs with one Oz runtime, then sends it audio or transcripts
-and a heartbeat, and reads its settings.
+own hardware) talks to one Oz runtime: it sends audio or transcripts and a
+heartbeat, and reads its settings.
 
 ```sh
 go get github.com/ozdotcomputer/sdk-go
@@ -16,21 +16,12 @@ Go 1.26 or later. No dependencies outside the standard library.
 
 ## Use
 
-Pair once. The group's Oz gives you a runtime URL and a one-time code for the
-device's host name:
+A group admin adds the device in the group's Oz and gets its runtime URL and
+a device token. The token is shown once; store it like a password. Then make
+a client:
 
 ```go
-claimed, err := oz.ClaimPairing(ctx, runtimeURL, oz.PairingClaim{
-	Code:     code,
-	Hostname: "kitchen-mic",
-})
-// Store claimed.Secret like a password. It is not shown again.
-```
-
-Then make a client with that secret:
-
-```go
-c, err := oz.New(runtimeURL, secret)
+c, err := oz.New(runtimeURL, token)
 ```
 
 | Call | Route |
@@ -39,7 +30,6 @@ c, err := oz.New(runtimeURL, secret)
 | `c.SendTranscripts` | `POST /v1/transcripts`, one chunk you transcribed yourself |
 | `c.SendHeartbeat` | `PUT /v1/device/heartbeat` |
 | `c.DeviceConfig` | `GET /v1/device/config`, settings and the group roster |
-| `oz.ClaimPairing` | `POST /device-pairing/claim` |
 
 The runtime URL must use https. Plain http is accepted only for localhost.
 

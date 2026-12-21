@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Each wire type is checked against its schema in openapi/device.json: the Go
+// Each wire type is checked against its schema in openapi/v1.json: the Go
 // struct has exactly the schema's properties, required properties are never
 // omitempty, and optional ones always are. Nested objects are checked too.
 // This covers the bodies that have no fixture, such as DeviceConfig.
@@ -35,7 +35,7 @@ type spec struct {
 
 func loadSpec(t *testing.T) spec {
 	t.Helper()
-	raw, err := os.ReadFile("openapi/device.json")
+	raw, err := os.ReadFile("openapi/v1.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,8 +176,6 @@ func TestTypesMatchSpec(t *testing.T) {
 		{"HeartbeatPayload", Heartbeat{}},
 		{"HeartbeatAccepted", HeartbeatAccepted{}},
 		{"DeviceConfig", DeviceConfig{}},
-		{"DevicePairingClaimPayload", PairingClaim{}},
-		{"DevicePairingClaimed", PairingClaimed{}},
 	}
 	for _, tc := range cases {
 		sc, ok := s.Components.Schemas[tc.schema]
@@ -197,7 +195,6 @@ func TestRoutesAreInSpec(t *testing.T) {
 		{"post", "/v1/transcripts"},
 		{"put", "/v1/device/heartbeat"},
 		{"get", "/v1/device/config"},
-		{"post", "/device-pairing/claim"},
 	} {
 		if _, ok := s.Paths[r.path][r.method]; !ok {
 			t.Errorf("spec has no %s %s", r.method, r.path)
