@@ -47,7 +47,8 @@ type Error struct {
 	// oldest client version it accepts.
 	MinimumVersion string
 	// RetryAfter is set on rate_limited and unavailable: how long to wait
-	// before retrying. Zero when the body carried none.
+	// before retrying. Zero when the body carried none. A delay too long for
+	// time.Duration is capped at its maximum.
 	RetryAfter time.Duration
 }
 
@@ -62,7 +63,7 @@ type FieldError struct {
 // index when IsIndex is true.
 type PathSegment struct {
 	Key     string
-	Index   int
+	Index   int64
 	IsIndex bool
 }
 
@@ -72,9 +73,13 @@ func (s *PathSegment) UnmarshalJSON(b []byte) error {
 		*s = PathSegment{Key: key}
 		return nil
 	}
-	var index int
-	if err := json.Unmarshal(b, &index); err != nil {
+	var n float64
+	if err := json.Unmarshal(b, &n); err != nil {
 		return errors.New("oz: path segment is neither a key nor an index")
+	}
+	index, ok := wholeNumber(n)
+	if !ok {
+		return errors.New("oz: path segment is not a whole number")
 	}
 	*s = PathSegment{Index: index, IsIndex: true}
 	return nil
@@ -100,8 +105,22 @@ type problem struct {
 	Errors json.RawMessage `json:"errors,omitempty"`
 	// MinimumVersion is on upgrade_required only.
 	MinimumVersion string `json:"minimum_version,omitempty"`
-	// RetryAfter is seconds, on rate_limited and unavailable only.
-	RetryAfter int64 `json:"retry_after,omitempty"`
+	// RetryAfter is seconds, on rate_limited and unavailable only. A float,
+	// so a whole number written as 30.0 decodes too; a fraction is ignored.
+	RetryAfter float64 `json:"retry_after,omitempty"`
+}
+
+// maxSafeInteger is the largest integer the spec allows, 2^53 - 1. Every
+// whole number up to it is exact in a float64.
+const maxSafeInteger = 1<<53 - 1
+
+// wholeNumber accepts a JSON number written as 3 or 3.0 within the spec's
+// integer range, and refuses a fraction.
+func wholeNumber(n float64) (int64, bool) {
+	if n != math.Trunc(n) || math.Abs(n) > maxSafeInteger {
+		return 0, false
+	}
+	return int64(n), true
 }
 
 func newError(method, path string, status int, body []byte) *Error {
@@ -111,8 +130,12 @@ func newError(method, path string, status int, body []byte) *Error {
 		e.Code = p.Code
 		e.Type, e.Title, e.Detail, e.Instance = p.Type, p.Title, p.Detail, p.Instance
 		e.MinimumVersion = p.MinimumVersion
-		if p.RetryAfter > 0 && p.RetryAfter <= math.MaxInt64/int64(time.Second) {
-			e.RetryAfter = time.Duration(p.RetryAfter) * time.Second
+		if secs, ok := wholeNumber(p.RetryAfter); ok && secs > 0 {
+			if secs > math.MaxInt64/int64(time.Second) {
+				e.RetryAfter = time.Duration(math.MaxInt64)
+			} else {
+				e.RetryAfter = time.Duration(secs) * time.Second
+			}
 		}
 		var fields []FieldError
 		if len(p.Errors) > 0 && json.Unmarshal(p.Errors, &fields) == nil {

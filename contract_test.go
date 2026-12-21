@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -119,6 +120,23 @@ func TestProblemExtraFields(t *testing.T) {
 		{"unavailable retry_after", 503,
 			`{"type":"https://oz.computer/problems/unavailable","code":"unavailable","status":503,"retry_after":5}`,
 			func(e *Error) bool { return e.Code == CodeUnavailable && e.RetryAfter == 5*time.Second }},
+		{"retry_after written as 30.0", 429,
+			`{"type":"https://oz.computer/problems/rate_limited","code":"rate_limited","retry_after":30.0}`,
+			func(e *Error) bool { return e.Code == CodeRateLimited && e.RetryAfter == 30*time.Second }},
+		{"retry_after past time.Duration is capped", 503,
+			`{"type":"https://oz.computer/problems/unavailable","code":"unavailable","retry_after":9007199254740991}`,
+			func(e *Error) bool { return e.Code == CodeUnavailable && e.RetryAfter == time.Duration(math.MaxInt64) }},
+		{"fractional retry_after is dropped, code kept", 429,
+			`{"type":"https://oz.computer/problems/rate_limited","code":"rate_limited","retry_after":1.5}`,
+			func(e *Error) bool { return e.Code == CodeRateLimited && e.RetryAfter == 0 }},
+		{"large and decimal path indexes", 400,
+			`{"type":"https://oz.computer/problems/invalid_request","code":"invalid_request","errors":[{"path":["turns",9007199254740991,"words",2.0]}]}`,
+			func(e *Error) bool {
+				want := []FieldError{{Path: []PathSegment{
+					{Key: "turns"}, {Index: 9007199254740991, IsIndex: true}, {Key: "words"}, {Index: 2, IsIndex: true},
+				}}}
+				return e.Code == CodeInvalidRequest && reflect.DeepEqual(e.Errors, want)
+			}},
 		{"absent fields stay zero", 409,
 			string(readFixture(t, "transcripts-conflict")),
 			func(e *Error) bool {
