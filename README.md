@@ -55,6 +55,11 @@ A non-2xx response is an `*oz.Error`. Branch on `Code` (`oz.CodeConflict`,
 route, status and code and never quotes the response body, so it is safe to
 log.
 
+Some codes carry more: `Errors` on `invalid_request` gives the path of each
+invalid field, `MinimumVersion` on `upgrade_required` names the oldest client
+version the runtime accepts, and `RetryAfter` on `rate_limited` and
+`unavailable` says how long to wait. Each is zero when the body has none.
+
 ## What we collect
 
 - What this code sends: only what you pass it, to the runtime URL you give it,
