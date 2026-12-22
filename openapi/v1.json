@@ -19,7 +19,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Audio chunk stored; STT scheduled asynchronously",
+            "description": "Audio chunk stored; STT scheduled asynchronously (clients bot test)",
             "content": {
               "application/json": {
                 "schema": {
@@ -689,7 +689,7 @@
           "duplicate"
         ],
         "additionalProperties": false,
-        "description": "Audio chunk stored; STT scheduled asynchronously"
+        "description": "Audio chunk stored; STT scheduled asynchronously (clients bot test)"
       },
       "BadGatewayProblemEncoded": {
         "type": "object",
