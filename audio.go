@@ -50,6 +50,18 @@ type AudioMeta struct {
 	Stream string `json:"stream,omitempty"`
 	// DeviceRef is the device's own name for the chunk, for support only.
 	DeviceRef string `json:"device_ref,omitempty"`
+	// Session is the capture session this chunk belongs to, for a client that
+	// lines up several streams. Nil sends none. A session another device holds
+	// is a 409.
+	Session *AudioSession `json:"session,omitempty"`
+}
+
+// AudioSession is a client capture session shared by a device's streams.
+type AudioSession struct {
+	// ID is the client's own session id, 1 to 128 characters.
+	ID string `json:"id"`
+	// StartedAt is RFC 3339 with an offset or Z.
+	StartedAt string `json:"started_at"`
 }
 
 // AudioUploaded is the runtime's ack. The runtime mints the chunk id and
